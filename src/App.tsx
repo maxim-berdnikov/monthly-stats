@@ -1,12 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { ContentScreen } from './components/ContentScreen';
-import { DetailScreen } from './components/DetailScreen';
-import { MonthMenu } from './components/MonthMenu';
-import { StatCard } from './components/StatCard';
-import { MONTHS_DATA, kindCounts, type ContentKind, type MonthProps } from './data';
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { ContentScreen } from "./components/ContentScreen";
+import { DetailScreen } from "./components/DetailScreen";
+import { MonthMenu } from "./components/MonthMenu";
+import { StatCard } from "./components/StatCard";
+import {
+  MONTHS_DATA,
+  kindCounts,
+  type ContentKind,
+  type MonthProps,
+} from "./data";
 
-type MonthKey = MonthProps['month'];
+type MonthKey = MonthProps["month"];
 
 export default function App() {
   const [active, setActive] = useState<MonthKey>(MONTHS_DATA[0].month);
@@ -16,7 +27,11 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const progressMV = useMotionValue(0);
-  const smooth = useSpring(progressMV, { stiffness: 160, damping: 24, mass: 0.7 });
+  const smooth = useSpring(progressMV, {
+    stiffness: 160,
+    damping: 24,
+    mass: 0.7,
+  });
   const statY = useTransform(smooth, (v) => `${-v * 100}%`);
   const detailY = useTransform(smooth, (v) => `calc(${(1 - v) * 100}% - 1px)`);
   const contentY = useTransform(smooth, (v) => `calc(${(2 - v) * 100}% + 1px)`);
@@ -32,7 +47,11 @@ export default function App() {
   );
 
   useEffect(() => {
-    (window as unknown as { __dbg?: unknown }).__dbg = { detailKindRef, detailMonthRef, progressMV };
+    (window as unknown as { __dbg?: unknown }).__dbg = {
+      detailKindRef,
+      detailMonthRef,
+      progressMV,
+    };
   }, [progressMV]);
 
   const stopAnim = useCallback(() => {
@@ -44,7 +63,7 @@ export default function App() {
     (to: number, onDone?: () => void) => {
       stopAnim();
       controls.current = animate(progressMV, to, {
-        type: 'spring',
+        type: "spring",
         stiffness: 200,
         damping: 26,
         mass: 0.8,
@@ -63,7 +82,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    const unsubscribe = progressMV.on('change', (v) => {
+    const unsubscribe = progressMV.on("change", (v) => {
       setProgress(Math.min(2, Math.max(0, v)));
     });
     return unsubscribe;
@@ -125,7 +144,7 @@ export default function App() {
       if (event.ctrlKey || event.metaKey) return;
       if (
         event.target instanceof Element &&
-        event.target.closest('[data-wheel-ignore], .no-scrollbar')
+        event.target.closest("[data-wheel-ignore], .no-scrollbar")
       )
         return;
       const delta = event.deltaY;
@@ -141,28 +160,32 @@ export default function App() {
       }
     };
 
-    window.addEventListener('wheel', onWheel, { passive: false });
-    return () => window.removeEventListener('wheel', onWheel);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
   }, [closeDetail]);
 
   const showContentCard = progress > 1.45;
   const stats = detailMonth
-    ? MONTHS_DATA.find((item) => item.month === detailMonth) ?? MONTHS_DATA[0]
+    ? (MONTHS_DATA.find((item) => item.month === detailMonth) ?? MONTHS_DATA[0])
     : MONTHS_DATA[0];
   const contentLabel = detailKind
-    ? kindCounts(stats).find((item) => item.kind === detailKind)?.label ?? ''
-    : '';
+    ? (kindCounts(stats).find((item) => item.kind === detailKind)?.label ?? "")
+    : "";
 
   return (
-    <main className="relative flex h-dvh min-h-screen w-full items-center justify-center overflow-hidden">
+    <main className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden">
       <div className="relative z-10 w-full">
-        <div className="relative h-dvh w-full overflow-hidden bg-[#8a6fd6]">
+        <div className="relative min-h-dvh w-full overflow-hidden bg-[#8a6fd6]">
           <motion.div
             className="absolute inset-x-0 top-0 z-10 h-full will-change-transform"
             style={{ y: statY }}
             aria-hidden={showDetailCard}
           >
-            <div className={showDetailCard ? 'pointer-events-none h-full' : 'h-full'}>
+            <div
+              className={
+                showDetailCard ? "pointer-events-none h-full" : "h-full"
+              }
+            >
               <StatCard
                 active={active}
                 onSelect={setActive}
@@ -176,14 +199,16 @@ export default function App() {
             className="absolute inset-x-0 top-0 z-20 h-full will-change-transform"
             style={{
               y: detailY,
-              visibility: detailMonth ? 'visible' : 'hidden',
+              visibility: detailMonth ? "visible" : "hidden",
             }}
             aria-hidden={!showDetailCard || showContentCard}
           >
             {detailMonth && (
               <div
                 className={
-                  showDetailCard && !showContentCard ? 'h-full' : 'pointer-events-none h-full'
+                  showDetailCard && !showContentCard
+                    ? "h-full"
+                    : "pointer-events-none h-full"
                 }
               >
                 <DetailScreen
@@ -206,7 +231,7 @@ export default function App() {
             >
               <div
                 className={
-                  showContentCard ? 'h-full' : 'pointer-events-none h-full'
+                  showContentCard ? "h-full" : "pointer-events-none h-full"
                 }
               >
                 <ContentScreen
